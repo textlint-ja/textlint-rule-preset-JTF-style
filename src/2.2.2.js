@@ -106,9 +106,9 @@ function _num2ja(num, opt) {
 
 // 各パターンが必ず含む「数字 + 後ろの文字」の組み合わせ
 // - 漢数字: [兆億万]、つ、回、か月、番目、進法、次元、章、節 が後ろに続く
-// - 算用数字: 世界1、1時的、1部分、第3者、1種、1部の、1番に、数10倍、数10[兆億万]、数10年、N次関数、5大陸
+// - 算用数字: 世界1、1時的、1部分、第3者、1種、1部の、1番に、数10倍、数10[兆億万]、数10年、N次関数、5大陸、1石2鳥
 const candidateRegExp =
-    /[一二三四五六七八九十壱弐参拾百〇][兆億万つ回か番進次章節]|[0-9][時部者種番倍兆億万年次大]|世界1/;
+    /[一二三四五六七八九十壱弐参拾百〇][兆億万つ回か番進次章節]|[0-9][時部者種番倍兆億万年次大石鳥]|世界1/;
 function reporter(context) {
     let { Syntax, RuleError, report, fixer, getSource } = context;
     return {
@@ -147,8 +147,14 @@ function reporter(context) {
              */
             const toKanNumber = (text, pattern, match) => {
                 const matchedString = match[0];
-                const expected = matchedString.replace(pattern, function (all, match) {
-                    return all.replace(match, _num2ja(match, { with_arabic: false }));
+                const expected = matchedString.replace(pattern, function (all, ...args) {
+                    // キャプチャグループ（末尾のoffsetと文字列を除く）をすべて漢数字に変換する
+                    // 例: 1石2鳥 のように算用数字が複数含まれる熟語に対応する
+                    const captures = args.slice(0, -2).filter((capture) => capture !== undefined);
+                    return captures.reduce(
+                        (result, capture) => result.replace(capture, _num2ja(capture, { with_arabic: false })),
+                        all
+                    );
                 });
                 const index = match.index;
                 report(
@@ -216,6 +222,8 @@ function reporter(context) {
             matchToReplace(text, /数(10+)年/g, toKanNumber);
             matchToReplace(text, /([0-9]+)次関数/g, toKanNumber);
             matchToReplace(text, /(5)大陸/g, toKanNumber);
+            // 一石二鳥は慣用表現、熟語なので漢数字を使う
+            matchToReplace(text, /(1)石(2)鳥|(1)石二鳥|一石(2)鳥/g, toKanNumber);
         }
     };
 }
