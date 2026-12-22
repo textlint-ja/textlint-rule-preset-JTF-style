@@ -147,15 +147,8 @@ function reporter(context) {
              */
             const toKanNumber = (text, pattern, match) => {
                 const matchedString = match[0];
-                const expected = matchedString.replace(pattern, function (all, ...args) {
-                    // キャプチャグループ（末尾のoffsetと文字列を除く）をすべて漢数字に変換する
-                    // 例: 1石2鳥 のように算用数字が複数含まれる熟語に対応する
-                    const captures = args.slice(0, -2).filter((capture) => capture !== undefined);
-                    return captures.reduce(
-                        (result, capture) => result.replace(capture, _num2ja(capture, { with_arabic: false })),
-                        all
-                    );
-                });
+                // 1石2鳥 のように算用数字が複数含まれる熟語もあるため、マッチした範囲の算用数字をすべて変換する
+                const expected = matchedString.replace(/[0-9]+/g, (num) => _num2ja(num, { with_arabic: false }));
                 const index = match.index;
                 report(
                     node,
