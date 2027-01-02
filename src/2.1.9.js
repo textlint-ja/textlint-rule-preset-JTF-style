@@ -16,22 +16,31 @@ function reporter(context) {
     let { Syntax, RuleError, report, fixer, getSource } = context;
     return {
         [Syntax.Str](node) {
-            const text = getSource(node);
+            const source = getSource(node);
             // 全角アルファベットがないなら、マッチしない
-            if (!/[Ａ-Ｚ]/.test(text)) {
+            if (!/[Ａ-Ｚａ-ｚ]/.test(source)) {
                 return;
             }
             if (!isUserWrittenNode(node, context)) {
                 return;
             }
-            const matchRegExp = /([Ａ-Ｚ]+)/;
-            matchCaptureGroupAll(text, matchRegExp).forEach((match) => {
+            const matchRegExp = /([Ａ-Ｚａ-ｚ]+)/;
+            matchCaptureGroupAll(source, matchRegExp).forEach((match) => {
                 const { index, text } = match;
+                const fix = fixer.replaceTextRange([index, index + text.length], toHankaku(text));
+                // 小文字1文字だけのときは、"しませｎ"のような入力ミスの可能性がある
+                // 機械的に半角にするとミスに気づきにくくなるため、自動修正はせずに候補として示す
+                // ただし、"５ｍ"のように英数字とつながるときは、入力ミスとは考えにくいので修正する
+                const isIsolatedLowercase =
+                    /^[ａ-ｚ]$/.test(text) &&
+                    !/[0-9a-zA-Z０-９－-]/.test(source.charAt(index - 1) + source.charAt(index + 1));
                 report(
                     node,
                     new RuleError("アルファベットは「半角」で表記します。", {
-                        index: index,
-                        fix: fixer.replaceTextRange([index, index + text.length], toHankaku(text))
+                        index,
+                        ...(isIsolatedLowercase
+                            ? { suggestions: [{ id: "hankaku", message: "半角にする", fix }] }
+                            : { fix })
                     })
                 );
             });
