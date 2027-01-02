@@ -9,6 +9,12 @@ import { isUserWrittenNode } from "./util/node-util";
 import { matchCaptureGroupAll } from "match-index";
 import { japaneseRegExp } from "./util/regexp";
 // 半角のかっこ[]は使用しないで全角のかっこを使用する
+// 対になっているかっこは片方だけが全角にならないように、中身に和文を含むか直前が和文なら両方を対象にする
+const pairRegExp = new RegExp(
+    `(?<=${japaneseRegExp.source})\\[[^\\[\\]]*\\]|\\[(?!\\s)[^\\[\\]]*${japaneseRegExp.source}[^\\[\\]]*\\]`,
+    "g"
+);
+// 対になっていないかっこは、直前が和文なら対象にする
 const matchRegExp = new RegExp(`(?:${japaneseRegExp.source})([\\[\\]])`, "g");
 
 const replaceSymbol = (symbol) => {
@@ -33,13 +39,17 @@ function reporter(context) {
             if (!isUserWrittenNode(node, context)) {
                 return;
             }
-            matchCaptureGroupAll(text, matchRegExp).forEach((match) => {
-                const { index } = match;
+            const indexes = new Set();
+            for (const match of text.matchAll(pairRegExp)) {
+                indexes.add(match.index).add(match.index + match[0].length - 1);
+            }
+            matchCaptureGroupAll(text, matchRegExp).forEach(({ index }) => indexes.add(index));
+            indexes.forEach((index) => {
                 report(
                     node,
                     new RuleError("半角の大かっこ[]が使用されています。全角のかっこ［］を使用してください。", {
                         index: index,
-                        fix: fixer.replaceTextRange([index, index + 1], replaceSymbol(match.text))
+                        fix: fixer.replaceTextRange([index, index + 1], replaceSymbol(text[index]))
                     })
                 );
             });

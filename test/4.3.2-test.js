@@ -4,7 +4,13 @@ import TextLintTester from "textlint-tester";
 import rule from "../src/4.3.2";
 var tester = new TextLintTester();
 tester.run("4.3.2.大かっこ［］", rule, {
-    valid: ["［ファイル］メニュー", "- [ ] TODO", "[link](http://example.com)"],
+    valid: [
+        "［ファイル］メニュー",
+        "- [ ] TODO",
+        "[link](http://example.com)",
+        "[File]をクリック",
+        "Ctrl-[ および Ctrl-]"
+    ],
     invalid: [
         {
             // 半角かっこ Markdown的に意味を持つので片方ずつ
@@ -25,6 +31,62 @@ tester.run("4.3.2.大かっこ［］", rule, {
                 {
                     message: "半角の大かっこ[]が使用されています。全角のかっこ［］を使用してください。",
                     column: 3
+                }
+            ]
+        },
+        {
+            text: "[ファイル]をクリック",
+            output: "［ファイル］をクリック",
+            errors: [
+                {
+                    message: "半角の大かっこ[]が使用されています。全角のかっこ［］を使用してください。",
+                    column: 1
+                },
+                {
+                    message: "半角の大かっこ[]が使用されています。全角のかっこ［］を使用してください。",
+                    column: 6
+                }
+            ]
+        },
+        {
+            text: "1. [ファイル]をクリック",
+            output: "1. ［ファイル］をクリック",
+            errors: [
+                {
+                    message: "半角の大かっこ[]が使用されています。全角のかっこ［］を使用してください。",
+                    column: 4
+                },
+                {
+                    message: "半角の大かっこ[]が使用されています。全角のかっこ［］を使用してください。",
+                    column: 9
+                }
+            ]
+        },
+        {
+            text: "[ファイル1]をクリック",
+            output: "［ファイル1］をクリック",
+            errors: [
+                {
+                    message: "半角の大かっこ[]が使用されています。全角のかっこ［］を使用してください。",
+                    column: 1
+                },
+                {
+                    message: "半角の大かっこ[]が使用されています。全角のかっこ［］を使用してください。",
+                    column: 7
+                }
+            ]
+        },
+        {
+            text: "画面の[File]をクリック",
+            output: "画面の［File］をクリック",
+            errors: [
+                {
+                    message: "半角の大かっこ[]が使用されています。全角のかっこ［］を使用してください。",
+                    column: 4
+                },
+                {
+                    message: "半角の大かっこ[]が使用されています。全角のかっこ［］を使用してください。",
+                    column: 9
                 }
             ]
         }
