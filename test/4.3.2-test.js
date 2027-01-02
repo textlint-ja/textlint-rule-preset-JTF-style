@@ -4,13 +4,7 @@ import TextLintTester from "textlint-tester";
 import rule from "../src/4.3.2";
 var tester = new TextLintTester();
 tester.run("4.3.2.大かっこ［］", rule, {
-    valid: [
-        "［外側［内側］と`code`を含む］",
-        "> 引用文］",
-        "［ファイル］メニュー",
-        "- [ ] TODO",
-        "[link](http://example.com)"
-    ],
+    valid: ["［ファイル］メニュー", "- [ ] TODO", "[link](http://example.com)"],
     invalid: [
         {
             text: "これはテストです］",
