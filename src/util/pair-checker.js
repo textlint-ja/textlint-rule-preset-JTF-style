@@ -5,7 +5,7 @@
  * @param {object} context
  * @param {string} left
  * @param {string} right
- * @param {(text: string, index: number) => boolean} [isAllowedRight] 対がなくてもよい閉じ側の記号かを返す
+ * @param {(textBeforeRight: string) => boolean} [isAllowedRight] 段落の先頭から閉じ側の記号の直前までの文字列を受け取り、対がなくてもよいかを返す
  * @returns {object}
  */
 import assert from "assert";
@@ -99,7 +99,7 @@ export function checkPair(context, { left, right, isAllowedRight = () => false }
             }
             currentStrInParagraph.push(node);
         },
-        [`${Syntax.Paragraph}:exit`]() {
+        [`${Syntax.Paragraph}:exit`](paragraph) {
             const missingPairList = foundMissingPairNodes(currentStrInParagraph);
             // 探索おわり
             isInParagraph = false;
@@ -108,8 +108,11 @@ export function checkPair(context, { left, right, isAllowedRight = () => false }
                 return;
             }
             missingPairList.forEach(({ index, node, symbol }) => {
-                if (symbol === right && isAllowedRight(getSource(node), index)) {
-                    return;
+                if (symbol === right) {
+                    const textBeforeRight = getSource(paragraph).slice(0, node.range[0] + index - paragraph.range[0]);
+                    if (isAllowedRight(textBeforeRight)) {
+                        return;
+                    }
                 }
                 let message =
                     symbol === left
