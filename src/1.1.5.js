@@ -9,6 +9,19 @@
 キャプション間で文体が混ざっていないことを確認する。
  */
 import { analyzeDesumasu, analyzeDearu } from "analyze-desumasu-dearu";
+/**
+ * キャプションの文末には通常は句点を付けないが、analyze-desumasu-dearuは句点のある文末しか判定しない
+ * そのため、句点がないキャプションには句点を補ってから判定する
+ */
+const analyzeCaption = (text, analyze) => {
+    if (text.endsWith("。")) {
+        return analyze(text);
+    }
+    return analyze(`${text}。`).map((match) => {
+        // 補った句点をエラーメッセージに出さない
+        return text.includes(match.value) ? match : { ...match, value: match.value.slice(0, -1) };
+    });
+};
 module.exports = function (context) {
     let { Syntax, RuleError, report, getSource } = context;
     let desumasuList = [];
@@ -48,14 +61,14 @@ module.exports = function (context) {
             if (text === undefined || text === null) {
                 return;
             }
-            let retDesumasu = analyzeDesumasu(text);
+            let retDesumasu = analyzeCaption(text, analyzeDesumasu);
             if (retDesumasu.length > 0) {
                 desumasuList.push({
                     node: node,
                     matches: retDesumasu
                 });
             }
-            let retDearu = analyzeDearu(text);
+            let retDearu = analyzeCaption(text, analyzeDearu);
             if (retDearu.length > 0) {
                 dearuList.push({
                     node: node,
