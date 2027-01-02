@@ -7,6 +7,7 @@ tester.run("4.3.2.大かっこ［］", rule, {
     valid: ["［ファイル］メニュー", "- [ ] TODO", "[link](http://example.com)"],
     invalid: [
         {
+            // 開きかっこがない
             text: "これはテストです］",
             errors: [
                 {
@@ -17,6 +18,7 @@ tester.run("4.3.2.大かっこ［］", rule, {
             ]
         },
         {
+            // 閉じかっこが1つ多い
             text: "［見出し］］",
             errors: [
                 {
@@ -27,6 +29,7 @@ tester.run("4.3.2.大かっこ［］", rule, {
             ]
         },
         {
+            // 閉じかっこがない
             text: "これは［テストです",
             errors: [
                 {
@@ -37,6 +40,7 @@ tester.run("4.3.2.大かっこ［］", rule, {
             ]
         },
         {
+            // 段落をまたぐかっこは対にならない
             text: "［前の段落\n\n次の段落］",
             errors: [
                 {
