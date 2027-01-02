@@ -22,6 +22,51 @@ tester.run("4.3.1.丸かっこ()", rule, {
     ],
     invalid: [
         {
+            text: "これはテストです）",
+            errors: [
+                {
+                    message: "）の対となる（が見つかりません。（）",
+                    line: 1,
+                    column: 9
+                }
+            ]
+        },
+        {
+            text: "（見出し））",
+            errors: [
+                {
+                    message: "）の対となる（が見つかりません。（）",
+                    line: 1,
+                    column: 6
+                }
+            ]
+        },
+        {
+            text: "これは（テストです",
+            errors: [
+                {
+                    message: "（の対となる）が見つかりません。（）",
+                    line: 1,
+                    column: 4
+                }
+            ]
+        },
+        {
+            text: "（前の段落\n\n次の段落）",
+            errors: [
+                {
+                    message: "（の対となる）が見つかりません。（）",
+                    line: 1,
+                    column: 1
+                },
+                {
+                    message: "）の対となる（が見つかりません。（）",
+                    line: 3,
+                    column: 5
+                }
+            ]
+        },
+        {
             // 半角かっこ
             text: "クォーク(物質の素粒子)",
             output: "クォーク（物質の素粒子）",
@@ -104,51 +149,6 @@ tester.run("4.3.1.丸かっこ()", rule, {
                 {
                     message: "半角のかっこ()が使用されています。全角のかっこ（）を使用してください。",
                     column: 2
-                }
-            ]
-        },
-        {
-            text: "これはテストです）",
-            errors: [
-                {
-                    message: "）の対となる（が見つかりません。（）",
-                    line: 1,
-                    column: 9
-                }
-            ]
-        },
-        {
-            text: "（見出し））",
-            errors: [
-                {
-                    message: "）の対となる（が見つかりません。（）",
-                    line: 1,
-                    column: 6
-                }
-            ]
-        },
-        {
-            text: "これは（テストです",
-            errors: [
-                {
-                    message: "（の対となる）が見つかりません。（）",
-                    line: 1,
-                    column: 4
-                }
-            ]
-        },
-        {
-            text: "（前の段落\n\n次の段落）",
-            errors: [
-                {
-                    message: "（の対となる）が見つかりません。（）",
-                    line: 1,
-                    column: 1
-                },
-                {
-                    message: "）の対となる（が見つかりません。（）",
-                    line: 3,
-                    column: 5
                 }
             ]
         }
