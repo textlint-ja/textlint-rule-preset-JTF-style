@@ -40,7 +40,7 @@
   ],
   "devDependencies": {
     "@textlint/legacy-textlint-core": "^15.2.2",
-    "glob": "^11.0.3",
+    "glob": "^15.0.14",
     "lint-staged": "^16.2.3",
     "prettier": "^3.4.1",
     "textlint-scripts": "^15.2.2",
