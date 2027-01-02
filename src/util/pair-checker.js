@@ -5,11 +5,12 @@
  * @param {object} context
  * @param {string} left
  * @param {string} right
+ * @param {(textBeforeRight: string) => boolean} [isAllowedRight] 段落の先頭から閉じ側の記号の直前までの文字列を受け取り、対がなくてもよいかを返す
  * @returns {object}
  */
 import assert from "assert";
 import { RuleHelper } from "textlint-rule-helper";
-export function checkPair(context, { left, right }) {
+export function checkPair(context, { left, right, isAllowedRight = () => false }) {
     assert(left);
     assert(right);
     const { Syntax, RuleError, report, getSource } = context;
@@ -98,7 +99,7 @@ export function checkPair(context, { left, right }) {
             }
             currentStrInParagraph.push(node);
         },
-        [`${Syntax.Paragraph}:exit`]() {
+        [`${Syntax.Paragraph}:exit`](paragraph) {
             const missingPairList = foundMissingPairNodes(currentStrInParagraph);
             // 探索おわり
             isInParagraph = false;
@@ -107,6 +108,12 @@ export function checkPair(context, { left, right }) {
                 return;
             }
             missingPairList.forEach(({ index, node, symbol }) => {
+                if (symbol === right) {
+                    const textBeforeRight = getSource(paragraph).slice(0, node.range[0] + index - paragraph.range[0]);
+                    if (isAllowedRight(textBeforeRight)) {
+                        return;
+                    }
+                }
                 let message =
                     symbol === left
                         ? `${left}の対となる${right}が見つかりません。${left}${right}`

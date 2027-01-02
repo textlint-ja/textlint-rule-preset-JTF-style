@@ -6,6 +6,7 @@
 全角の大かっこを使用します
  */
 import { isUserWrittenNode } from "./util/node-util";
+import { checkPair } from "./util/pair-checker";
 import { matchCaptureGroupAll } from "match-index";
 import { japaneseRegExp } from "./util/regexp";
 // 半角のかっこ[]は使用しないで全角のかっこを使用する
@@ -23,8 +24,11 @@ const replaceSymbol = (symbol) => {
 };
 function reporter(context) {
     let { Syntax, RuleError, report, fixer, getSource } = context;
+    const pairChecker = checkPair(context, { left: "［", right: "］" });
     return {
+        ...pairChecker,
         [Syntax.Str](node) {
+            pairChecker[Syntax.Str](node);
             const text = getSource(node);
             // 半角の大かっこがないなら、マッチしない
             if (text.indexOf("[") === -1 && text.indexOf("]") === -1) {
