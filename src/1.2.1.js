@@ -10,10 +10,11 @@ import mergeMatches from "./util/merge-matches";
  */
 import { isUserWrittenNode } from "./util/node-util";
 
+// 「...」のように3つ以上続くピリオドは三点リーダーの代わりなので、句点として扱わない
 // [,.]{日本語}
-const leftTarget = new RegExp(`([,\\.])${japaneseRegExp.source}`, "g");
+const leftTarget = new RegExp(`(,|(?<!\\.\\.)\\.)${japaneseRegExp.source}`, "g");
 // {日本語}[,.]
-const rightTarget = new RegExp(`${japaneseRegExp.source}([,\\.])`, "g");
+const rightTarget = new RegExp(`${japaneseRegExp.source}(,|\\.(?!\\.\\.))`, "g");
 // leftTarget か rightTarget のどちらかにマッチするかを1回で調べる
 const anyTarget = new RegExp(`[,\\.]${japaneseRegExp.source}|${japaneseRegExp.source}[,\\.]`);
 // . => 。 の置換マップ
