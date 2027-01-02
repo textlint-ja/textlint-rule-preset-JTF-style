@@ -5,6 +5,10 @@ import rule from "../src/4.3.1.js";
 var tester = new TextLintTester();
 tester.run("4.3.1.丸かっこ()", rule, {
     valid: [
+        "（外側（内側）と`code`）",
+        "> 引用文）",
+        "例）テスト",
+        "1）項目",
         "クォーク（物質の素粒子）",
         "（物質の素粒子）クォーク",
         "（物質の素粒子）",
@@ -16,6 +20,34 @@ tester.run("4.3.1.丸かっこ()", rule, {
         "これは(English text in half-width parens)です。"
     ],
     invalid: [
+        {
+            text: "(テスト）",
+            errors: [
+                {
+                    message: "半角のかっこ()が使用されています。全角のかっこ（）を使用してください。",
+                    column: 1
+                }
+            ]
+        },
+        {
+            text: "（前の段落\n\n次の段落）",
+            errors: [
+                {
+                    message: "）の対となる（が見つかりません。（）",
+                    line: 3,
+                    column: 5
+                }
+            ]
+        },
+        {
+            text: "これはテストです）",
+            errors: [
+                {
+                    message: "）の対となる（が見つかりません。（）",
+                    column: 9
+                }
+            ]
+        },
         {
             // 半角かっこ
             text: "クォーク(物質の素粒子)",

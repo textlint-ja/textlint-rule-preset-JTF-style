@@ -6,6 +6,7 @@
 全角の大かっこを使用します
  */
 import { isUserWrittenNode } from "./util/node-util";
+import { checkClosingBracket } from "./util/pair-checker";
 import { matchCaptureGroupAll } from "match-index";
 import { japaneseRegExp } from "./util/regexp";
 // 半角のかっこ[]は使用しないで全角のかっこを使用する
@@ -47,6 +48,11 @@ function reporter(context) {
     };
 }
 module.exports = {
-    linter: reporter,
+    linter(context) {
+        return {
+            ...reporter(context),
+            ...checkClosingBracket(context, "［］", "[]")
+        };
+    },
     fixer: reporter
 };

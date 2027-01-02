@@ -116,3 +116,44 @@ export function checkPair(context, { left, right }) {
         }
     };
 }
+
+// 幅の違いは各ルールで修正するので、半角も対として数え、孤立した全角の閉じかっこだけを報告する。
+export function checkClosingBracket(context, [left, right], [halfLeft, halfRight]) {
+    const { Syntax, RuleError, report, getSource } = context;
+    const helper = new RuleHelper(context);
+    let depth = null;
+    return {
+        [Syntax.Paragraph](node) {
+            depth = helper.isChildNode(node, [Syntax.BlockQuote]) ? null : 0;
+        },
+        [`${Syntax.Paragraph}:exit`]() {
+            depth = null;
+        },
+        [`${Syntax.Str}:exit`](node) {
+            if (depth === null) {
+                return;
+            }
+            const text = getSource(node);
+            if (![left, right, halfLeft, halfRight].some((symbol) => text.includes(symbol))) {
+                return;
+            }
+            // 「例）テスト」や「1）項目」の先頭の記号は見出しや番号の一部。
+            const label = depth === 0 && right === "）" && /^(?:例|[0-9０-９]+)）/.exec(text);
+            for (let index = label ? label[0].length : 0; index < text.length; index++) {
+                const symbol = text[index];
+                if (symbol === left || symbol === halfLeft) {
+                    depth++;
+                } else if (symbol === right || symbol === halfRight) {
+                    if (depth > 0) {
+                        depth--;
+                    } else if (symbol === right) {
+                        report(
+                            node,
+                            new RuleError(`${right}の対となる${left}が見つかりません。${left}${right}`, { index })
+                        );
+                    }
+                }
+            }
+        }
+    };
+}
