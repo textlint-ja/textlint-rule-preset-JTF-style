@@ -5,11 +5,12 @@
  * @param {object} context
  * @param {string} left
  * @param {string} right
+ * @param {(text: string, index: number) => boolean} [isAllowedRight] 対がなくてもよい閉じ側の記号かを返す
  * @returns {object}
  */
 import assert from "assert";
 import { RuleHelper } from "textlint-rule-helper";
-export function checkPair(context, { left, right }) {
+export function checkPair(context, { left, right, isAllowedRight = () => false }) {
     assert(left);
     assert(right);
     const { Syntax, RuleError, report, getSource } = context;
@@ -107,6 +108,9 @@ export function checkPair(context, { left, right }) {
                 return;
             }
             missingPairList.forEach(({ index, node, symbol }) => {
+                if (symbol === right && isAllowedRight(getSource(node), index)) {
+                    return;
+                }
                 let message =
                     symbol === left
                         ? `${left}の対となる${right}が見つかりません。${left}${right}`

@@ -6,6 +6,7 @@
 全角のかっこを使用します
  */
 import { isUserWrittenNode } from "./util/node-util";
+import { checkPair } from "./util/pair-checker";
 import { matchCaptureGroupAll } from "match-index";
 import { japaneseRegExp } from "./util/regexp";
 // 半角のかっこ()は使用しないで全角のかっこを使用する
@@ -42,10 +43,17 @@ const replaceSymbol = (symbol) => {
     }
     return newSymbol;
 };
+// 「例）」「1）」「a）」のように、行頭の見出しや番号に付ける閉じかっこは対がなくてもよい
+const labelRegExp = /^\s*(?:例|注|[※注]?[0-9０-９]+|[a-zA-Zａ-ｚＡ-Ｚア-ン])$/;
+const isLabel = (text, index) => labelRegExp.test(text.slice(text.lastIndexOf("\n", index) + 1, index));
+
 function reporter(context) {
     let { Syntax, RuleError, report, fixer, getSource } = context;
+    const pairChecker = checkPair(context, { left: "（", right: "）", isAllowedRight: isLabel });
     return {
+        ...pairChecker,
         [Syntax.Str](node) {
+            pairChecker[Syntax.Str](node);
             const text = getSource(node);
             // 半角のかっこがないなら、どのパターンにもマッチしない
             if (text.indexOf("(") === -1 && text.indexOf(")") === -1) {
