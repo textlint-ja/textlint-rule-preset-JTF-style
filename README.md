@@ -692,6 +692,16 @@ A. オプションで半角かっこの外側のスペースの扱いを変更�
 }
 ```
 
+Q. 形態素解析は使わないのですか？
+
+A. 今のところ使わない方針です。
+
+形態素解析を使うと判定の精度を上げられますが、辞書の読み込みと解析に時間がかかります。
+このプリセットでは速さを優先して、正規表現と用語の辞書で判定できる範囲だけをチェックします。
+そのため、文体の判定に使う[analyze-desumasu-dearu](https://github.com/textlint-ja/analyze-desumasu-dearu)も、形態素解析を使わない2.xのままにしています。
+
+この方針は将来変わる可能性があります。
+
 ## Migration: `textlint-plugin-jtf-style` to `textlint-rule-preset-jtf-style` 
 
 `textlint-plugin-jtf-style` から `textlint-rule-preset-jtf-style` へ移行したい場合の移行手順です。
