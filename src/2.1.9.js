@@ -18,13 +18,13 @@ function reporter(context) {
         [Syntax.Str](node) {
             const text = getSource(node);
             // 全角アルファベットがないなら、マッチしない
-            if (!/[Ａ-Ｚ]/.test(text)) {
+            if (!/[Ａ-Ｚａ-ｚ]/.test(text)) {
                 return;
             }
             if (!isUserWrittenNode(node, context)) {
                 return;
             }
-            const matchRegExp = /([Ａ-Ｚ]+)/;
+            const matchRegExp = /([Ａ-Ｚａ-ｚ]+)/;
             matchCaptureGroupAll(text, matchRegExp).forEach((match) => {
                 const { index, text } = match;
                 report(
