@@ -24,7 +24,8 @@ function reporter(context) {
             }
             // 和文. はエラー
             // 「...」のように3つ以上続くピリオドは三点リーダーの代わりなので、句点として扱わない
-            const matchReg = /(?:[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]|[\uD840-\uD87F][\uDC00-\uDFFF]|[ぁ-んァ-ヶ])(\.(?!\.\.))/g;
+            const matchReg =
+                /(?:[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]|[\uD840-\uD87F][\uDC00-\uDFFF]|[ぁ-んァ-ヶ])(\.(?!\.\.))/g;
             matchCaptureGroupAll(text, matchReg).forEach((match) => {
                 const index = match.index;
                 report(
