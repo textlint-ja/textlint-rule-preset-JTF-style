@@ -7,8 +7,11 @@
 ただし、表記をできるだけ統一するため、特別な理由がない限り半角での表記を原則とします。
  */
 import { isUserWrittenNode } from "./util/node-util";
-import { matchCaptureGroupAll } from "match-index";
 import moji from "moji";
+// "５ｍ"や"ｅ－ｍａｉｌ"のように英数字とつながっていない、小文字1文字だけの全角アルファベット
+// "しませｎ"のような入力ミスの可能性がある
+const SINGLE_LOWERCASE = /(?<![\w０-９Ａ-Ｚａ-ｚ][－-]?)[ａ-ｚ](?![－-]?[\w０-９Ａ-Ｚａ-ｚ])/;
+const FULL_WIDTH_ALPHABET = new RegExp(`(?<single>${SINGLE_LOWERCASE.source})|[Ａ-Ｚａ-ｚ]+`, "g");
 function toHankaku(string) {
     return moji(string).convert("ZE", "HE").toString();
 }
@@ -24,26 +27,16 @@ function reporter(context) {
             if (!isUserWrittenNode(node, context)) {
                 return;
             }
-            const matchRegExp = /([Ａ-Ｚａ-ｚ]+)/;
-            matchCaptureGroupAll(source, matchRegExp).forEach((match) => {
-                const { index, text } = match;
+            for (const match of source.matchAll(FULL_WIDTH_ALPHABET)) {
+                const index = match.index;
+                const text = match[0];
                 const fix = fixer.replaceTextRange([index, index + text.length], toHankaku(text));
-                // 小文字1文字だけのときは、"しませｎ"のような入力ミスの可能性がある
-                // 機械的に半角にするとミスに気づきにくくなるため、自動修正はせずに候補として示す
-                // ただし、"５ｍ"のように英数字とつながるときは、入力ミスとは考えにくいので修正する
-                const isIsolatedLowercase =
-                    /^[ａ-ｚ]$/.test(text) &&
-                    !/[0-9a-zA-Z０-９－-]/.test(source.charAt(index - 1) + source.charAt(index + 1));
-                report(
-                    node,
-                    new RuleError("アルファベットは「半角」で表記します。", {
-                        index,
-                        ...(isIsolatedLowercase
-                            ? { suggestions: [{ id: "hankaku", message: "半角にする", fix }] }
-                            : { fix })
-                    })
-                );
-            });
+                // 入力ミスを機械的に半角にするとミスに気づきにくくなるため、自動修正はせずに候補として示す
+                const correction = match.groups.single
+                    ? { suggestions: [{ id: "hankaku", message: "半角にする", fix }] }
+                    : { fix };
+                report(node, new RuleError("アルファベットは「半角」で表記します。", { index, ...correction }));
+            }
         }
     };
 }
