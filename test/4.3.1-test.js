@@ -9,6 +9,8 @@ tester.run("4.3.1.丸かっこ()", rule, {
         "> 引用文）",
         "例）テスト",
         "1）項目",
+        "①）項目",
+        "補足）テスト",
         "テスト\na）項目",
         "クォーク（物質の素粒子）",
         "（物質の素粒子）クォーク",
@@ -21,6 +23,16 @@ tester.run("4.3.1.丸かっこ()", rule, {
         "これは(English text in half-width parens)です。"
     ],
     invalid: [
+        {
+            text: "これは\nです）",
+            errors: [
+                {
+                    message: "）の対となる（が見つかりません。（）",
+                    line: 2,
+                    column: 3
+                }
+            ]
+        },
         {
             text: "これはテストです）",
             errors: [

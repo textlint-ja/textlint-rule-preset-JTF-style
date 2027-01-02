@@ -43,8 +43,9 @@ const replaceSymbol = (symbol) => {
     }
     return newSymbol;
 };
-// 「例）」「1）」「a）」のように、行頭の見出しや番号に付ける閉じかっこは対がなくてもよい
-const labelRegExp = /^\s*(?:例|注|[※注]?[0-9０-９]+|[a-zA-Zａ-ｚＡ-Ｚア-ン])$/;
+// 「例）」「1）」「補足）」のように、行頭の見出しや番号に付ける閉じかっこは対がなくてもよい
+// 行頭から3文字以内で、ひらがなや句読点を含まないものを見出しとみなす
+const labelRegExp = /^\s*[^\s()ぁ-ん、。]{1,3}$/;
 const isLabel = (text, index) => labelRegExp.test(text.slice(text.lastIndexOf("\n", index) + 1, index));
 
 function reporter(context) {
